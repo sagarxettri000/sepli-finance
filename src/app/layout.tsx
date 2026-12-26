@@ -12,6 +12,7 @@ const inter = Inter({
 export const metadata: Metadata = {
   title: "SEPLI FINANCE - Finance Management System",
   description: "Private group finance management application",
+  manifest: "/manifest.json",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -20,6 +21,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="min-h-full flex flex-col bg-app-bg text-main-text">
         {children}
         <Toaster position="top-right" richColors />
+        <script dangerouslySetInnerHTML={{ __html: `
+          if ('serviceWorker' in navigator) {
+            window.addEventListener('load', function() {
+              navigator.serviceWorker.register('/sw.js');
+            });
+          }
+        ` }} />
       </body>
     </html>
   );
