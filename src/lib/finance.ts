@@ -82,7 +82,7 @@ export function allocateRepayment(
   paymentAmount: number
 ): RepaymentAllocation {
   // First allocate to interest, then to principal
-  let interestAllocation = Math.min(paymentAmount, outstandingInterest);
+  const interestAllocation = Math.min(paymentAmount, outstandingInterest);
   let principalAllocation = paymentAmount - interestAllocation;
   principalAllocation = Math.min(principalAllocation, outstandingPrincipal);
 
