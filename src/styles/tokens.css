@@ -2,18 +2,19 @@
 
 /* Color System */
 :root {
-  --color-primary: #166534;
-  --color-primary-hover: #14532D;
-  --color-main-text: #18181B;
-  --color-secondary-text: #71717A;
-  --color-app-bg: #F8FAFC;
+  --color-primary: #18181B;
+  --color-primary-hover: #27272A;
+  --color-main-text: #111827;
+  --color-secondary-text: #6B7280;
+  --color-app-bg: #FAFAFA;
   --color-card-bg: #FFFFFF;
   --color-border: #E4E4E7;
-  --color-success: #15803D;
+  --color-success: #059669;
   --color-warning: #D97706;
   --color-danger: #DC2626;
   --color-info: #2563EB;
-  --color-muted: #F3F4F6;
+  --color-muted: #F4F4F5;
+  --color-sidebar: #F4F4F5;
 }
 
 /* Typography */
