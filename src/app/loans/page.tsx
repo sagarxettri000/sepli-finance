@@ -103,44 +103,21 @@ export default function LoansPage() {
   };
 
   const columns = [
-    {
-      header: "Loan ID",
-      accessorKey: "loanId",
-      cell: ({ row }: any) => (
+    { header: "Loan ID", accessorKey: "loanId", cell: ({ row }: any) => (
         <Link href={`/loans/${row.original.id}`} className="text-primary hover:underline">
           {row.original.loanId}
         </Link>
       ),
     },
     { header: "Member", accessorKey: "memberName" },
-    {
-      header: "Principal",
-      accessorKey: "principalAmount",
-      cell: ({ row }: any) => <span className="money-amount">{formatCurrency(row.original.principalAmount)}</span>,
-    },
+    { header: "Principal", accessorKey: "principalAmount", cell: ({ row }: any) => <span className="money-amount">{formatCurrency(row.original.principalAmount)}</span> },
     { header: "Interest Rate", accessorKey: "interestRate", cell: ({ row }: any) => `${row.original.interestRate}%` },
     { header: "Duration", accessorKey: "duration", cell: ({ row }: any) => `${row.original.duration} ${row.original.durationUnit}` },
-    {
-      header: "Outstanding",
-      accessorKey: "outstandingPrincipal",
-      cell: ({ row }: any) => (
+    { header: "Outstanding", accessorKey: "outstandingPrincipal", cell: ({ row }: any) => (
         <span className="money-amount">{formatCurrency(row.original.outstandingPrincipal + row.original.outstandingInterest)}</span>
       ),
     },
-    {
-      header: "Status",
-      accessorKey: "status",
-      cell: ({ row }: any) => <StatusBadge status={row.original.status} />,
-    },
-    {
-      header: "Actions",
-      id: "actions",
-      cell: ({ row }: any) => (
-        <Link href={`/loans/${row.original.id}`}>
-          <Button variant="ghost" size="sm">View</Button>
-        </Link>
-      ),
-    },
+    { header: "Status", accessorKey: "status", cell: ({ row }: any) => <StatusBadge status={row.original.status} /> },
   ];
 
   return (

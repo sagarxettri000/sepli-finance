@@ -153,18 +153,6 @@ export default function MembersPage() {
       accessorKey: "dateJoined",
       cell: ({ row }: any) => formatDate(row.original.dateJoined),
     },
-    {
-      header: "Actions",
-      id: "actions",
-      cell: ({ row }: any) => (
-        <div className="flex items-center gap-1">
-          <Link href={`/members/${row.original.id}`}>
-            <Button variant="ghost" size="sm">View</Button>
-          </Link>
-          <Button variant="ghost" size="sm">Edit</Button>
-        </div>
-      ),
-    },
   ];
 
   return (

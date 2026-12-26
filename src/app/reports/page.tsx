@@ -233,7 +233,6 @@ export default function ReportsPage() {
                   <table className="w-full text-sm">
                     <thead className="bg-muted">
                       <tr>
-                        <th className="px-4 py-3 text-left font-medium text-secondary-text">Transaction ID</th>
                         <th className="px-4 py-3 text-left font-medium text-secondary-text">Type</th>
                         <th className="px-4 py-3 text-left font-medium text-secondary-text">Credit</th>
                         <th className="px-4 py-3 text-left font-medium text-secondary-text">Debit</th>
@@ -243,7 +242,6 @@ export default function ReportsPage() {
                     <tbody>
                       {initialTransactions.slice(0, 20).map((t) => (
                         <tr key={t.id} className="border-t border-border">
-                          <td className="px-4 py-3">{t.transactionId}</td>
                           <td className="px-4 py-3">{formatTransactionType(t.type)}</td>
                           <td className="px-4 py-3 money-amount">{t.credit > 0 ? formatCurrency(t.credit) : "—"}</td>
                           <td className="px-4 py-3 money-amount">{t.debit > 0 ? formatCurrency(t.debit) : "—"}</td>

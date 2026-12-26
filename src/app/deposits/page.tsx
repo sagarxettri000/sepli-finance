@@ -70,7 +70,6 @@ export default function DepositsPage() {
   };
 
   const columns = [
-    { header: "Transaction ID", accessorKey: "transactionId" },
     { header: "Member", accessorKey: "memberName" },
     {
       header: "Amount",
@@ -87,13 +86,6 @@ export default function DepositsPage() {
       header: "Status",
       accessorKey: "status",
       cell: ({ row }: any) => <StatusBadge status={row.original.status} />,
-    },
-    {
-      header: "Actions",
-      id: "actions",
-      cell: () => (
-        <Button variant="ghost" size="sm">View</Button>
-      ),
     },
   ];
 

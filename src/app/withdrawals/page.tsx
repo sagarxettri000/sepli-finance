@@ -77,7 +77,6 @@ export default function WithdrawalsPage() {
   };
 
   const columns = [
-    { header: "Transaction ID", accessorKey: "transactionId" },
     { header: "Member", accessorKey: "memberName" },
     {
       header: "Amount",
@@ -94,11 +93,6 @@ export default function WithdrawalsPage() {
       header: "Status",
       accessorKey: "status",
       cell: ({ row }: any) => <StatusBadge status={row.original.status} />,
-    },
-    {
-      header: "Actions",
-      id: "actions",
-      cell: () => <Button variant="ghost" size="sm">View</Button>,
     },
   ];
 

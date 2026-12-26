@@ -160,7 +160,6 @@ export default function MemberDetailsPage() {
                 <table className="w-full text-sm">
                   <thead className="bg-muted">
                     <tr>
-                      <th className="px-4 py-3 text-left font-medium text-secondary-text">Transaction ID</th>
                       <th className="px-4 py-3 text-left font-medium text-secondary-text">Amount</th>
                       <th className="px-4 py-3 text-left font-medium text-secondary-text">Date</th>
                       <th className="px-4 py-3 text-left font-medium text-secondary-text">Method</th>
@@ -169,11 +168,10 @@ export default function MemberDetailsPage() {
                   </thead>
                   <tbody>
                     {memberDeposits.length === 0 ? (
-                      <tr><td colSpan={5} className="px-4 py-6 text-center text-secondary-text">No deposits found.</td></tr>
+                      <tr><td colSpan={4} className="px-4 py-6 text-center text-secondary-text">No deposits found.</td></tr>
                     ) : (
                       memberDeposits.map((d) => (
                         <tr key={d.id} className="border-t border-border">
-                          <td className="px-4 py-3">{d.transactionId}</td>
                           <td className="px-4 py-3 money-amount">{formatCurrency(d.amount)}</td>
                           <td className="px-4 py-3">{formatDate(d.depositDate)}</td>
                           <td className="px-4 py-3">{d.paymentMethod}</td>
@@ -190,7 +188,6 @@ export default function MemberDetailsPage() {
                 <table className="w-full text-sm">
                   <thead className="bg-muted">
                     <tr>
-                      <th className="px-4 py-3 text-left font-medium text-secondary-text">Transaction ID</th>
                       <th className="px-4 py-3 text-left font-medium text-secondary-text">Amount</th>
                       <th className="px-4 py-3 text-left font-medium text-secondary-text">Date</th>
                       <th className="px-4 py-3 text-left font-medium text-secondary-text">Method</th>
@@ -199,11 +196,10 @@ export default function MemberDetailsPage() {
                   </thead>
                   <tbody>
                     {memberWithdrawals.length === 0 ? (
-                      <tr><td colSpan={5} className="px-4 py-6 text-center text-secondary-text">No withdrawals found.</td></tr>
+                      <tr><td colSpan={4} className="px-4 py-6 text-center text-secondary-text">No withdrawals found.</td></tr>
                     ) : (
                       memberWithdrawals.map((w) => (
                         <tr key={w.id} className="border-t border-border">
-                          <td className="px-4 py-3">{w.transactionId}</td>
                           <td className="px-4 py-3 money-amount">{formatCurrency(w.amount)}</td>
                           <td className="px-4 py-3">{formatDate(w.withdrawalDate)}</td>
                           <td className="px-4 py-3">{w.paymentMethod}</td>
@@ -282,7 +278,6 @@ export default function MemberDetailsPage() {
                 <table className="w-full text-sm">
                   <thead className="bg-muted">
                     <tr>
-                      <th className="px-4 py-3 text-left font-medium text-secondary-text">Transaction ID</th>
                       <th className="px-4 py-3 text-left font-medium text-secondary-text">Type</th>
                       <th className="px-4 py-3 text-left font-medium text-secondary-text">Credit</th>
                       <th className="px-4 py-3 text-left font-medium text-secondary-text">Debit</th>
@@ -291,11 +286,10 @@ export default function MemberDetailsPage() {
                   </thead>
                   <tbody>
                     {memberTransactions.length === 0 ? (
-                      <tr><td colSpan={5} className="px-4 py-6 text-center text-secondary-text">No transactions found.</td></tr>
+                      <tr><td colSpan={4} className="px-4 py-6 text-center text-secondary-text">No transactions found.</td></tr>
                     ) : (
                       memberTransactions.map((t) => (
                         <tr key={t.id} className="border-t border-border">
-                          <td className="px-4 py-3">{t.transactionId}</td>
                           <td className="px-4 py-3">{t.type}</td>
                           <td className="px-4 py-3 money-amount">{formatCurrency(t.credit)}</td>
                           <td className="px-4 py-3 money-amount">{formatCurrency(t.debit)}</td>

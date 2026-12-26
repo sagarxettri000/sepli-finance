@@ -70,27 +70,10 @@ export default function ExpensesPage() {
     { header: "Expense ID", accessorKey: "expenseId" },
     { header: "Category", accessorKey: "category", cell: ({ row }: any) => <StatusBadge status={row.original.category} /> },
     { header: "Description", accessorKey: "description", cell: ({ row }: any) => row.original.description || "—" },
-    {
-      header: "Amount",
-      accessorKey: "amount",
-      cell: ({ row }: any) => <span className="money-amount">{formatCurrency(row.original.amount)}</span>,
-    },
-    {
-      header: "Expense Date",
-      accessorKey: "expenseDate",
-      cell: ({ row }: any) => formatDate(row.original.expenseDate),
-    },
+    { header: "Amount", accessorKey: "amount", cell: ({ row }: any) => <span className="money-amount">{formatCurrency(row.original.amount)}</span> },
+    { header: "Expense Date", accessorKey: "expenseDate", cell: ({ row }: any) => formatDate(row.original.expenseDate) },
     { header: "Payment Method", accessorKey: "paymentMethod" },
-    {
-      header: "Status",
-      accessorKey: "status",
-      cell: ({ row }: any) => <StatusBadge status={row.original.status} />,
-    },
-    {
-      header: "Actions",
-      id: "actions",
-      cell: () => <Button variant="ghost" size="sm">View</Button>,
-    },
+    { header: "Status", accessorKey: "status", cell: ({ row }: any) => <StatusBadge status={row.original.status} /> },
   ];
 
   return (

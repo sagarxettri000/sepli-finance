@@ -23,7 +23,6 @@ export default function TransactionsPage() {
       : initialTransactions.filter((t) => t.type === typeFilter);
 
   const columns = [
-    { header: "Transaction ID", accessorKey: "transactionId" },
     {
       header: "Date",
       accessorKey: "date",

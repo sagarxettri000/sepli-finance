@@ -164,7 +164,7 @@ export default function DashboardPage() {
                     <div>
                       <p className="text-sm font-medium text-main-text">{t.description}</p>
                       <p className="text-xs text-secondary-text">
-                        {t.transactionId} · {t.date}
+                        {t.date}
                       </p>
                     </div>
                   </div>
