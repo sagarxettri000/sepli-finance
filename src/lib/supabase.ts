@@ -1,5 +1,5 @@
 // Supabase client for SEPLI FINANCE
-// Connects to Supabase database using environment variables
+// Connects to Supabase database using Vercel Marketplace environment variables
 
 import { createClient } from "@supabase/supabase-js";
 
@@ -10,15 +10,18 @@ export interface SupabaseConfig {
 }
 
 export function isSupabaseConfigured(): boolean {
-  return !!(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
+  // Check for Vercel Marketplace Supabase variables
+  const url = process.env.SEPLLII_SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.SEPLLII_SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  return !!(url && key);
 }
 
 export function getSupabaseClient() {
-  if (!isSupabaseConfigured()) return null;
-  return createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-  );
+  const url = process.env.SEPLLII_SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.SEPLLII_SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  
+  if (!url || !key) return null;
+  return createClient(url, key);
 }
 
 export async function querySupabase(
@@ -34,7 +37,6 @@ export async function querySupabase(
   }
 
   try {
-    // Execute operation
     let result: any;
     switch (operation) {
       case "select":
