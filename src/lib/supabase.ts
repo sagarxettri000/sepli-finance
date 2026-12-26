@@ -1,5 +1,7 @@
-// Supabase client configuration for Phase 05
-// Connects to a real database when credentials are provided
+// Supabase client for SEPLI FINANCE
+// Connects to Supabase database using environment variables
+
+import { createClient } from "@supabase/supabase-js";
 
 export interface SupabaseConfig {
   url: string;
@@ -7,46 +9,53 @@ export interface SupabaseConfig {
   serviceRoleKey?: string;
 }
 
-export function getSupabaseConfig(): SupabaseConfig | null {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-
-  if (!url || !anonKey) {
-    return null;
-  }
-
-  return {
-    url,
-    anonKey,
-    serviceRoleKey,
-  };
-}
-
 export function isSupabaseConfigured(): boolean {
-  return getSupabaseConfig() !== null;
+  return !!(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
 }
 
-// Supabase client placeholder
-// In production, use @supabase/supabase-js
+export function getSupabaseClient() {
+  if (!isSupabaseConfigured()) return null;
+  return createClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+  );
+}
+
 export async function querySupabase(
   table: string,
   operation: "select" | "insert" | "update" | "delete",
   data?: Record<string, unknown>,
   filters?: Record<string, unknown>
 ): Promise<{ data: unknown; error: unknown }> {
-  const config = getSupabaseConfig();
-
-  if (!config) {
+  const client = getSupabaseClient();
+  if (!client) {
     console.warn("Supabase not configured. Using mock data.");
     return { data: null, error: "Not configured" };
   }
 
-  // In production, use Supabase client:
-  // const { createClient } = await import("@supabase/supabase-js");
-  // const supabase = createClient(config.url, config.anonKey);
-  // const { data, error } = await supabase.from(table).select("*");
+  try {
+    // Execute operation
+    let result: any;
+    switch (operation) {
+      case "select":
+        result = await client.from(table).select("*");
+        break;
+      case "insert":
+        result = await client.from(table).insert(data || {});
+        break;
+      case "update":
+        result = await client.from(table).update(data || {}).eq("id", (data as any)?.id || "");
+        break;
+      case "delete":
+        result = await client.from(table).delete().eq("id", (data as any)?.id || "");
+        break;
+      default:
+        result = await client.from(table).select("*");
+    }
 
-  // For now, return mock data
-  return { data: null, error: "Not implemented" };
+    return { data: result.data, error: result.error };
+  } catch (error) {
+    console.error("Supabase query error:", error);
+    return { data: null, error };
+  }
 }

@@ -72,7 +72,6 @@ sepli-finance/
 
 ## Pages
 
-- `/login` - Administrator login
 - `/dashboard` - Financial overview
 - `/members` - Member management
 - `/members/[id]` - Member details

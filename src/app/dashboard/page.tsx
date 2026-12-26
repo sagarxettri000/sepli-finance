@@ -2,13 +2,11 @@
 
 import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
-import { formatCurrency, formatNumber } from "@/lib/format";
+import { formatCurrency } from "@/lib/format";
 import { AppShell } from "@/components/layout/AppShell";
 import { PageContainer } from "@/components/layout/PageContainer";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/Button";
-import { LoginForm } from "@/components/auth/LoginForm";
-import { useAuth } from "@/hooks/use-auth";
 import { members } from "@/mocks/members";
 import { deposits } from "@/mocks/deposits";
 import { withdrawals } from "@/mocks/withdrawals";
@@ -27,55 +25,35 @@ interface DashboardMetrics {
 }
 
 export default function DashboardPage() {
-  const { user, isAuthenticated, loading, login, logout } = useAuth();
   const [metrics, setMetrics] = useState<DashboardMetrics | null>(null);
   const [loadingData, setLoadingData] = useState(true);
 
   useEffect(() => {
-    if (isAuthenticated) {
-      fetch("/api/dashboard")
-        .then((res) => res.json())
-        .then((data) => {
-          setMetrics(data);
-          setLoadingData(false);
-        })
-        .catch(() => {
-          // Fallback to mock data
-          setMetrics({
-            totalMembers: members.length,
-            totalDeposits: deposits.reduce((s, d) => s + d.amount, 0),
-            totalWithdrawals: withdrawals.reduce((s, w) => s + w.amount, 0),
-            availableBalance:
-              deposits.reduce((s, d) => s + d.amount, 0) -
-              withdrawals.reduce((s, w) => s + w.amount, 0) -
-              expenses.reduce((s, e) => s + e.amount, 0),
-            outstandingLoans: loans.reduce(
-              (s, l) => s + (l.outstandingPrincipal || 0) + (l.outstandingInterest || 0),
-              0
-            ),
-            activeLoans: loans.filter((l) => l.status === "active").length,
-            totalExpenses: expenses.reduce((s, e) => s + e.amount, 0),
-          });
-          setLoadingData(false);
+    fetch("/api/dashboard")
+      .then((res) => res.json())
+      .then((data) => {
+        setMetrics(data);
+        setLoadingData(false);
+      })
+      .catch(() => {
+        setMetrics({
+          totalMembers: members.length,
+          totalDeposits: deposits.reduce((s, d) => s + d.amount, 0),
+          totalWithdrawals: withdrawals.reduce((s, w) => s + w.amount, 0),
+          availableBalance:
+            deposits.reduce((s, d) => s + d.amount, 0) -
+            withdrawals.reduce((s, w) => s + w.amount, 0) -
+            expenses.reduce((s, e) => s + e.amount, 0),
+          outstandingLoans: loans.reduce(
+            (s, l) => s + (l.outstandingPrincipal || 0) + (l.outstandingInterest || 0),
+            0
+          ),
+          activeLoans: loans.filter((l) => l.status === "active").length,
+          totalExpenses: expenses.reduce((s, e) => s + e.amount, 0),
         });
-    }
-  }, [isAuthenticated]);
-
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-app-bg text-main-text">
-        <p>Loading...</p>
-      </div>
-    );
-  }
-
-  if (!isAuthenticated) {
-    return (
-      <div className="min-h-screen bg-app-bg">
-        <LoginForm onLogin={login} onLogout={logout} />
-      </div>
-    );
-  }
+        setLoadingData(false);
+      });
+  }, []);
 
   if (loadingData || !metrics) {
     return (
@@ -84,8 +62,6 @@ export default function DashboardPage() {
       </div>
     );
   }
-
-  const handleRefresh = () => {};
 
   const recentTransactions = transactions
     .sort((a, b) => b.date.localeCompare(a.date))
@@ -106,11 +82,6 @@ export default function DashboardPage() {
                   year: "numeric",
                 })}
               </p>
-            </div>
-            <div className="flex items-center gap-2">
-              <Button variant="outline" size="sm" onClick={logout}>
-                Logout
-              </Button>
             </div>
           </div>
 

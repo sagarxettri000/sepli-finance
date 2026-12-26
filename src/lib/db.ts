@@ -1,5 +1,5 @@
 // Database abstraction layer for SEPLI FINANCE
-// Phase 05: Connected to Supabase when configured, falls back to mock data
+// Connects to Supabase when configured, uses mock data as fallback
 
 import { members } from "@/mocks/members";
 import { deposits } from "@/mocks/deposits";
@@ -119,11 +119,32 @@ export interface DBExpense {
   status: string;
 }
 
+// Helper to map Supabase row to DBMember
+function mapMember(row: any): DBMember {
+  return {
+    id: row.id,
+    memberId: row.member_id || row.memberId,
+    fullName: row.full_name || row.fullName,
+    phone: row.phone,
+    photo: row.photo_url || row.photo,
+    status: row.status,
+    dateJoined: row.date_joined || row.dateJoined,
+    totalSavings: row.total_savings || row.totalSavings || 0,
+    totalDeposits: row.total_deposits || row.totalDeposits || 0,
+    totalWithdrawals: row.total_withdrawals || row.totalWithdrawals || 0,
+    activeLoan: row.active_loan || row.activeLoan || 0,
+    outstandingLoan: row.outstanding_loan || row.outstandingLoan || 0,
+    totalRepayments: row.total_repayments || row.totalRepayments || 0,
+  };
+}
+
 // Get members - from database or mock
 export async function getMembers(): Promise<DBMember[]> {
   if (isSupabaseConfigured()) {
     const result = await querySupabase("members", "select");
-    if (result.data) return result.data as DBMember[];
+    if (result.data && Array.isArray(result.data) && result.data.length > 0) {
+      return result.data.map(mapMember);
+    }
   }
   // Fallback to mock data
   return members.map((m) => ({
@@ -147,7 +168,20 @@ export async function getMembers(): Promise<DBMember[]> {
 export async function getDeposits(): Promise<DBDeposit[]> {
   if (isSupabaseConfigured()) {
     const result = await querySupabase("deposits", "select");
-    if (result.data) return result.data as DBDeposit[];
+    if (result.data && Array.isArray(result.data) && result.data.length > 0) {
+      return result.data.map((row: any) => ({
+        id: row.id,
+        transactionId: row.transaction_id || row.transactionId,
+        memberId: row.member_id || row.memberId,
+        memberName: row.member_name || row.memberName,
+        amount: row.amount,
+        depositDate: row.deposit_date || row.depositDate,
+        paymentMethod: row.payment_method || row.paymentMethod,
+        referenceNumber: row.reference_number || row.referenceNumber,
+        remarks: row.remarks,
+        status: row.status,
+      }));
+    }
   }
   return deposits.map((d) => ({
     id: d.id,
@@ -167,7 +201,20 @@ export async function getDeposits(): Promise<DBDeposit[]> {
 export async function getWithdrawals(): Promise<DBWithdrawal[]> {
   if (isSupabaseConfigured()) {
     const result = await querySupabase("withdrawals", "select");
-    if (result.data) return result.data as DBWithdrawal[];
+    if (result.data && Array.isArray(result.data) && result.data.length > 0) {
+      return result.data.map((row: any) => ({
+        id: row.id,
+        transactionId: row.transaction_id || row.transactionId,
+        memberId: row.member_id || row.memberId,
+        memberName: row.member_name || row.memberName,
+        amount: row.amount,
+        withdrawalDate: row.withdrawal_date || row.withdrawalDate,
+        paymentMethod: row.payment_method || row.paymentMethod,
+        reason: row.reason,
+        remarks: row.remarks,
+        status: row.status,
+      }));
+    }
   }
   return withdrawals.map((w) => ({
     id: w.id,
@@ -187,7 +234,30 @@ export async function getWithdrawals(): Promise<DBWithdrawal[]> {
 export async function getLoans(): Promise<DBLoan[]> {
   if (isSupabaseConfigured()) {
     const result = await querySupabase("loans", "select");
-    if (result.data) return result.data as DBLoan[];
+    if (result.data && Array.isArray(result.data) && result.data.length > 0) {
+      return result.data.map((row: any) => ({
+        id: row.id,
+        loanId: row.loan_id || row.loanId,
+        memberId: row.member_id || row.memberId,
+        memberName: row.member_name || row.memberName,
+        principalAmount: row.principal_amount || row.principalAmount,
+        interestRate: row.interest_rate || row.interestRate,
+        interestType: row.interest_type || row.interestType,
+        duration: row.duration,
+        durationUnit: row.duration_unit || row.durationUnit,
+        startDate: row.start_date || row.startDate,
+        dueDate: row.due_date || row.dueDate,
+        repaymentFrequency: row.repayment_frequency || row.repaymentFrequency,
+        installmentAmount: row.installment_amount || row.installmentAmount,
+        totalPayable: row.total_payable || row.totalPayable,
+        estimatedInterest: row.estimated_interest || row.estimatedInterest,
+        paidAmount: row.paid_amount || row.paidAmount || 0,
+        outstandingPrincipal: row.outstanding_principal || row.outstandingPrincipal,
+        outstandingInterest: row.outstanding_interest || row.outstandingInterest,
+        status: row.status,
+        remarks: row.remarks,
+      }));
+    }
   }
   return loans.map((l) => ({
     id: l.id,
@@ -217,7 +287,23 @@ export async function getLoans(): Promise<DBLoan[]> {
 export async function getRepayments(): Promise<DBRepayment[]> {
   if (isSupabaseConfigured()) {
     const result = await querySupabase("repayments", "select");
-    if (result.data) return result.data as DBRepayment[];
+    if (result.data && Array.isArray(result.data) && result.data.length > 0) {
+      return result.data.map((row: any) => ({
+        id: row.id,
+        repaymentId: row.repayment_id || row.repaymentId,
+        loanId: row.loan_id || row.loanId,
+        memberId: row.member_id || row.memberId,
+        memberName: row.member_name || row.memberName,
+        totalPayment: row.total_payment || row.totalPayment,
+        principalPaid: row.principal_paid || row.principalPaid,
+        interestPaid: row.interest_paid || row.interestPaid,
+        paymentDate: row.payment_date || row.paymentDate,
+        paymentMethod: row.payment_method || row.paymentMethod,
+        referenceNumber: row.reference_number || row.referenceNumber,
+        remarks: row.remarks,
+        status: row.status,
+      }));
+    }
   }
   return repayments.map((r) => ({
     id: r.id,
@@ -240,7 +326,20 @@ export async function getRepayments(): Promise<DBRepayment[]> {
 export async function getExpenses(): Promise<DBExpense[]> {
   if (isSupabaseConfigured()) {
     const result = await querySupabase("expenses", "select");
-    if (result.data) return result.data as DBExpense[];
+    if (result.data && Array.isArray(result.data) && result.data.length > 0) {
+      return result.data.map((row: any) => ({
+        id: row.id,
+        expenseId: row.expense_id || row.expenseId,
+        category: row.category,
+        description: row.description,
+        amount: row.amount,
+        expenseDate: row.expense_date || row.expenseDate,
+        paymentMethod: row.payment_method || row.paymentMethod,
+        reference: row.reference,
+        remarks: row.remarks,
+        status: row.status,
+      }));
+    }
   }
   return expenses.map((e) => ({
     id: e.id,
@@ -260,7 +359,22 @@ export async function getExpenses(): Promise<DBExpense[]> {
 export async function getTransactions(): Promise<DBTransaction[]> {
   if (isSupabaseConfigured()) {
     const result = await querySupabase("transactions", "select");
-    if (result.data) return result.data as DBTransaction[];
+    if (result.data && Array.isArray(result.data) && result.data.length > 0) {
+      return result.data.map((row: any) => ({
+        id: row.id,
+        transactionId: row.transaction_id || row.transactionId,
+        date: row.date,
+        memberId: row.member_id || row.memberId,
+        memberName: row.member_name || row.memberName,
+        type: row.type,
+        description: row.description,
+        credit: row.credit || 0,
+        debit: row.debit || 0,
+        runningBalance: row.running_balance || row.runningBalance,
+        status: row.status,
+        referenceId: row.reference_id || row.referenceId,
+      }));
+    }
   }
   return transactions.map((t) => ({
     id: t.id,
