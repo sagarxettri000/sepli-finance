@@ -1,5 +1,5 @@
 // Database abstraction layer for SEPLI FINANCE
-// Connects to Supabase when configured, uses mock data as fallback
+// Uses mock data for all operations
 
 import { members } from "@/mocks/members";
 import { deposits } from "@/mocks/deposits";
@@ -8,7 +8,6 @@ import { loans } from "@/mocks/loans";
 import { repayments } from "@/mocks/repayments";
 import { expenses } from "@/mocks/expenses";
 import { transactions } from "@/mocks/transactions";
-import { isSupabaseConfigured, querySupabase } from "@/lib/supabase";
 
 export interface DBMember {
   id: string;
@@ -59,94 +58,48 @@ export interface DBLoan {
   memberName: string;
   principalAmount: number;
   interestRate: number;
-  interestType: string;
   duration: number;
   durationUnit: string;
-  startDate: string;
-  dueDate: string;
-  repaymentFrequency: string;
-  installmentAmount: number;
-  totalPayable: number;
-  estimatedInterest: number;
-  paidAmount: number;
-  outstandingPrincipal: number;
-  outstandingInterest: number;
   status: string;
-  remarks?: string;
+  disbursedDate: string;
 }
 
 export interface DBRepayment {
   id: string;
   repaymentId: string;
-  loanId: string;
   memberId: string;
   memberName: string;
-  totalPayment: number;
-  principalPaid: number;
-  interestPaid: number;
+  amount: number;
+  principalAmount: number;
+  interestAmount: number;
+  remainingPrincipal: number;
   paymentDate: string;
-  paymentMethod: string;
-  referenceNumber?: string;
-  remarks?: string;
   status: string;
 }
 
 export interface DBTransaction {
   id: string;
   transactionId: string;
-  date: string;
-  memberId?: string;
-  memberName?: string;
+  memberId: string;
+  memberName: string;
   type: string;
-  description: string;
-  credit: number;
-  debit: number;
-  runningBalance: number;
+  amount: number;
+  date: string;
   status: string;
-  referenceId?: string;
 }
 
 export interface DBExpense {
   id: string;
   expenseId: string;
   category: string;
-  description: string;
   amount: number;
-  expenseDate: string;
-  paymentMethod: string;
-  reference?: string;
-  remarks?: string;
+  description: string;
+  date: string;
   status: string;
 }
 
-// Helper to map Supabase row to DBMember
-function mapMember(row: any): DBMember {
-  return {
-    id: row.id,
-    memberId: row.member_id || row.memberId,
-    fullName: row.full_name || row.fullName,
-    phone: row.phone,
-    photo: row.photo_url || row.photo,
-    status: row.status,
-    dateJoined: row.date_joined || row.dateJoined,
-    totalSavings: row.total_savings || row.totalSavings || 0,
-    totalDeposits: row.total_deposits || row.totalDeposits || 0,
-    totalWithdrawals: row.total_withdrawals || row.totalWithdrawals || 0,
-    activeLoan: row.active_loan || row.activeLoan || 0,
-    outstandingLoan: row.outstanding_loan || row.outstandingLoan || 0,
-    totalRepayments: row.total_repayments || row.totalRepayments || 0,
-  };
-}
-
-// Get members - from database or mock
+// Get members - always from mock data
 export async function getMembers(): Promise<DBMember[]> {
-  if (isSupabaseConfigured()) {
-    const result = await querySupabase("members", "select");
-    if (result.data && Array.isArray(result.data) && result.data.length > 0) {
-      return result.data.map(mapMember);
-    }
-  }
-  // Fallback to mock data
   return members.map((m) => ({
     id: m.id,
     memberId: m.memberId,
@@ -164,25 +117,8 @@ export async function getMembers(): Promise<DBMember[]> {
   }));
 }
 
-// Get deposits - from database or mock
+// Get deposits - always from mock data
 export async function getDeposits(): Promise<DBDeposit[]> {
-  if (isSupabaseConfigured()) {
-    const result = await querySupabase("deposits", "select");
-    if (result.data && Array.isArray(result.data) && result.data.length > 0) {
-      return result.data.map((row: any) => ({
-        id: row.id,
-        transactionId: row.transaction_id || row.transactionId,
-        memberId: row.member_id || row.memberId,
-        memberName: row.member_name || row.memberName,
-        amount: row.amount,
-        depositDate: row.deposit_date || row.depositDate,
-        paymentMethod: row.payment_method || row.paymentMethod,
-        referenceNumber: row.reference_number || row.referenceNumber,
-        remarks: row.remarks,
-        status: row.status,
-      }));
-    }
-  }
   return deposits.map((d) => ({
     id: d.id,
     transactionId: d.transactionId,
@@ -197,25 +133,8 @@ export async function getDeposits(): Promise<DBDeposit[]> {
   }));
 }
 
-// Get withdrawals - from database or mock
+// Get withdrawals - always from mock data
 export async function getWithdrawals(): Promise<DBWithdrawal[]> {
-  if (isSupabaseConfigured()) {
-    const result = await querySupabase("withdrawals", "select");
-    if (result.data && Array.isArray(result.data) && result.data.length > 0) {
-      return result.data.map((row: any) => ({
-        id: row.id,
-        transactionId: row.transaction_id || row.transactionId,
-        memberId: row.member_id || row.memberId,
-        memberName: row.member_name || row.memberName,
-        amount: row.amount,
-        withdrawalDate: row.withdrawal_date || row.withdrawalDate,
-        paymentMethod: row.payment_method || row.paymentMethod,
-        reason: row.reason,
-        remarks: row.remarks,
-        status: row.status,
-      }));
-    }
-  }
   return withdrawals.map((w) => ({
     id: w.id,
     transactionId: w.transactionId,
@@ -230,35 +149,8 @@ export async function getWithdrawals(): Promise<DBWithdrawal[]> {
   }));
 }
 
-// Get loans - from database or mock
+// Get loans - always from mock data
 export async function getLoans(): Promise<DBLoan[]> {
-  if (isSupabaseConfigured()) {
-    const result = await querySupabase("loans", "select");
-    if (result.data && Array.isArray(result.data) && result.data.length > 0) {
-      return result.data.map((row: any) => ({
-        id: row.id,
-        loanId: row.loan_id || row.loanId,
-        memberId: row.member_id || row.memberId,
-        memberName: row.member_name || row.memberName,
-        principalAmount: row.principal_amount || row.principalAmount,
-        interestRate: row.interest_rate || row.interestRate,
-        interestType: row.interest_type || row.interestType,
-        duration: row.duration,
-        durationUnit: row.duration_unit || row.durationUnit,
-        startDate: row.start_date || row.startDate,
-        dueDate: row.due_date || row.dueDate,
-        repaymentFrequency: row.repayment_frequency || row.repaymentFrequency,
-        installmentAmount: row.installment_amount || row.installmentAmount,
-        totalPayable: row.total_payable || row.totalPayable,
-        estimatedInterest: row.estimated_interest || row.estimatedInterest,
-        paidAmount: row.paid_amount || row.paidAmount || 0,
-        outstandingPrincipal: row.outstanding_principal || row.outstandingPrincipal,
-        outstandingInterest: row.outstanding_interest || row.outstandingInterest,
-        status: row.status,
-        remarks: row.remarks,
-      }));
-    }
-  }
   return loans.map((l) => ({
     id: l.id,
     loanId: l.loanId,
@@ -266,150 +158,76 @@ export async function getLoans(): Promise<DBLoan[]> {
     memberName: l.memberName,
     principalAmount: l.principalAmount,
     interestRate: l.interestRate,
-    interestType: l.interestType,
     duration: l.duration,
     durationUnit: l.durationUnit,
-    startDate: l.startDate,
-    dueDate: l.dueDate,
-    repaymentFrequency: l.repaymentFrequency,
-    installmentAmount: l.installmentAmount,
-    totalPayable: l.totalPayable,
-    estimatedInterest: l.estimatedInterest,
-    paidAmount: l.paidAmount,
-    outstandingPrincipal: l.outstandingPrincipal,
-    outstandingInterest: l.outstandingInterest,
     status: l.status,
-    remarks: l.remarks,
+    disbursedDate: l.startDate,
   }));
 }
 
-// Get repayments - from database or mock
+// Get repayments - always from mock data
 export async function getRepayments(): Promise<DBRepayment[]> {
-  if (isSupabaseConfigured()) {
-    const result = await querySupabase("repayments", "select");
-    if (result.data && Array.isArray(result.data) && result.data.length > 0) {
-      return result.data.map((row: any) => ({
-        id: row.id,
-        repaymentId: row.repayment_id || row.repaymentId,
-        loanId: row.loan_id || row.loanId,
-        memberId: row.member_id || row.memberId,
-        memberName: row.member_name || row.memberName,
-        totalPayment: row.total_payment || row.totalPayment,
-        principalPaid: row.principal_paid || row.principalPaid,
-        interestPaid: row.interest_paid || row.interestPaid,
-        paymentDate: row.payment_date || row.paymentDate,
-        paymentMethod: row.payment_method || row.paymentMethod,
-        referenceNumber: row.reference_number || row.referenceNumber,
-        remarks: row.remarks,
-        status: row.status,
-      }));
-    }
-  }
   return repayments.map((r) => ({
     id: r.id,
     repaymentId: r.repaymentId,
-    loanId: r.loanId,
     memberId: r.memberId,
     memberName: r.memberName,
-    totalPayment: r.totalPayment,
-    principalPaid: r.principalPaid,
-    interestPaid: r.interestPaid,
+    amount: r.totalPayment,
+    principalAmount: r.principalPaid,
+    interestAmount: r.interestPaid,
+    remainingPrincipal: r.totalPayment - r.principalPaid,
     paymentDate: r.paymentDate,
-    paymentMethod: r.paymentMethod,
-    referenceNumber: r.referenceNumber,
-    remarks: r.remarks,
     status: r.status,
   }));
 }
 
-// Get expenses - from database or mock
+// Get transactions - always from mock data
+export async function getTransactions(): Promise<DBTransaction[]> {
+  return transactions.map((t) => ({
+    id: t.id,
+    transactionId: t.transactionId,
+    memberId: t.memberId || '',
+    memberName: t.memberName || '',
+    type: t.type,
+    amount: t.credit || t.debit || 0,
+    date: t.date,
+    status: t.status,
+  }));
+}
+
+// Get expenses - always from mock data
 export async function getExpenses(): Promise<DBExpense[]> {
-  if (isSupabaseConfigured()) {
-    const result = await querySupabase("expenses", "select");
-    if (result.data && Array.isArray(result.data) && result.data.length > 0) {
-      return result.data.map((row: any) => ({
-        id: row.id,
-        expenseId: row.expense_id || row.expenseId,
-        category: row.category,
-        description: row.description,
-        amount: row.amount,
-        expenseDate: row.expense_date || row.expenseDate,
-        paymentMethod: row.payment_method || row.paymentMethod,
-        reference: row.reference,
-        remarks: row.remarks,
-        status: row.status,
-      }));
-    }
-  }
   return expenses.map((e) => ({
     id: e.id,
     expenseId: e.expenseId,
     category: e.category,
-    description: e.description,
     amount: e.amount,
-    expenseDate: e.expenseDate,
-    paymentMethod: e.paymentMethod,
-    reference: e.reference,
-    remarks: e.remarks,
+    description: e.description,
+    date: e.expenseDate,
     status: e.status,
   }));
 }
 
-// Get transactions - from database or mock
-export async function getTransactions(): Promise<DBTransaction[]> {
-  if (isSupabaseConfigured()) {
-    const result = await querySupabase("transactions", "select");
-    if (result.data && Array.isArray(result.data) && result.data.length > 0) {
-      return result.data.map((row: any) => ({
-        id: row.id,
-        transactionId: row.transaction_id || row.transactionId,
-        date: row.date,
-        memberId: row.member_id || row.memberId,
-        memberName: row.member_name || row.memberName,
-        type: row.type,
-        description: row.description,
-        credit: row.credit || 0,
-        debit: row.debit || 0,
-        runningBalance: row.running_balance || row.runningBalance,
-        status: row.status,
-        referenceId: row.reference_id || row.referenceId,
-      }));
-    }
-  }
-  return transactions.map((t) => ({
-    id: t.id,
-    transactionId: t.transactionId,
-    date: t.date,
-    memberId: t.memberId,
-    memberName: t.memberName,
-    type: t.type,
-    description: t.description,
-    credit: t.credit,
-    debit: t.debit,
-    runningBalance: t.runningBalance,
-    status: t.status,
-    referenceId: t.referenceId,
-  }));
-}
-
-// Get dashboard metrics
+// Get dashboard metrics - always from mock data
 export async function getDashboardMetrics() {
   const members = await getMembers();
   const deposits = await getDeposits();
   const withdrawals = await getWithdrawals();
   const loans = await getLoans();
-  const expenses = await getExpenses();
+  const repayments = await getRepayments();
+
+  const totalMembers = members.length;
+  const totalDepositsAmount = deposits.reduce((sum, d) => sum + d.amount, 0);
+  const totalWithdrawalsAmount = withdrawals.reduce((sum, w) => sum + w.amount, 0);
+  const totalLoans = loans.length;
+  const totalRepaid = repayments.reduce((sum, r) => sum + r.amount, 0);
 
   return {
-    totalMembers: members.length,
-    totalDeposits: deposits.reduce((s, d) => s + d.amount, 0),
-    totalWithdrawals: withdrawals.reduce((s, w) => s + w.amount, 0),
-    availableBalance:
-      deposits.reduce((s, d) => s + d.amount, 0) -
-      withdrawals.reduce((s, w) => s + w.amount, 0) -
-      expenses.reduce((s, e) => s + e.amount, 0),
-    outstandingLoans: loans.reduce((s, l) => s + l.outstandingPrincipal + l.outstandingInterest, 0),
-    activeLoans: loans.filter((l) => l.status === "active").length,
-    totalExpenses: expenses.reduce((s, e) => s + e.amount, 0),
+    totalMembers,
+    totalDeposits: totalDepositsAmount,
+    totalWithdrawals: totalWithdrawalsAmount,
+    totalLoans,
+    totalRepaid,
+    activeMembers: members.filter((m) => m.status === "active").length,
   };
 }
