@@ -1,16 +1,18 @@
 import { CURRENCY_SYMBOL } from "@/constants";
 
-export function formatCurrency(amount: number): string {
-  if (amount === null || amount === undefined || isNaN(amount)) {
-    return `${CURRENCY_SYMBOL} 0`;
-  }
-  const abs = Math.abs(amount);
+export function formatNPR(amount: number | null | undefined): string {
+  const safe = Number(amount) || 0;
+  const abs = Math.abs(safe);
   const formatted = abs.toLocaleString("en-IN", {
     minimumFractionDigits: 0,
     maximumFractionDigits: 2,
   });
-  const prefix = amount < 0 ? "-" : "";
+  const prefix = safe < 0 ? "-" : "";
   return `${prefix}${CURRENCY_SYMBOL} ${formatted}`;
+}
+
+export function formatCurrency(amount: number | null | undefined): string {
+  return formatNPR(amount);
 }
 
 export function formatNumber(amount: number): string {

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">SEPLI FINANCE</string>
+    <string name="title_activity_main">SEPLI FINANCE</string>
+    <string name="package_name">com.sepli.finance</string>
+    <string name="custom_url_scheme">com.sepli.finance</string>
+</resources>

@@ -13,12 +13,13 @@ import { Select } from "@/components/ui/Input";
 import { Dialog } from "@/components/ui/Dialog";
 import { StatusBadge } from "@/components/shared/Badges";
 import { DataTable } from "@/components/ui/DataTable";
-import { expenses as initialExpenses } from "@/mocks/expenses";
+import { useFinance } from "@/lib/FinanceContext";
 import type { Expense } from "@/types";
 import { EXPENSE_CATEGORIES } from "@/constants";
 
 export default function ExpensesPage() {
-  const [expenses, setExpenses] = useState<Expense[]>(initialExpenses);
+  const finance = useFinance();
+  const expenses = finance.expenses;
   const [dialogOpen, setDialogOpen] = useState(false);
 
   const [category, setCategory] = useState("administration");
@@ -29,6 +30,14 @@ export default function ExpensesPage() {
   const [remarks, setRemarks] = useState("");
   const [amountError, setAmountError] = useState("");
   const [categoryError, setCategoryError] = useState("");
+
+  // Monthly expenses = sum of expenses whose date falls in the current month,
+  // so the KPI label matches the value shown.
+  const now = new Date();
+  const currentMonthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+  const monthlyExpenses = expenses
+    .filter((e) => (e.expenseDate || "").slice(0, 7) === currentMonthKey)
+    .reduce((s, e) => s + (Number(e.amount) || 0), 0);
 
   const handleSave = () => {
     let valid = true;
@@ -58,7 +67,7 @@ export default function ExpensesPage() {
       remarks: remarks || undefined,
       status: "paid",
     };
-    setExpenses((prev) => [newExpense, ...prev]);
+    finance.addExpense(newExpense);
     setDialogOpen(false);
     setCategory("");
     setAmount("");
@@ -89,15 +98,15 @@ export default function ExpensesPage() {
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             <div className="bg-white rounded-lg border border-border p-3">
               <p className="text-xs text-secondary-text">Total Expenses</p>
-              <p className="text-lg font-semibold money-amount">{formatCurrency(expenses.reduce((s, e) => s + e.amount, 0))}</p>
+              <p className="text-lg font-semibold money-amount">{formatCurrency(expenses.reduce((s, e) => s + (Number(e.amount) || 0), 0))}</p>
             </div>
             <div className="bg-white rounded-lg border border-border p-3">
               <p className="text-xs text-secondary-text">Monthly Expenses</p>
-              <p className="text-lg font-semibold money-amount">{formatCurrency(expenses.reduce((s, e) => s + e.amount, 0))}</p>
+              <p className="text-lg font-semibold money-amount">{formatCurrency(monthlyExpenses)}</p>
             </div>
             <div className="bg-white rounded-lg border border-border p-3">
-              <p className="text-xs text-secondary-text">Current Period</p>
-              <p className="text-lg font-semibold money-amount">{formatCurrency(initialExpenses.reduce((s, e) => s + e.amount, 0))}</p>
+              <p className="text-xs text-secondary-text">All-Time Total</p>
+              <p className="text-lg font-semibold money-amount">{formatCurrency(finance.totalExpenses)}</p>
             </div>
           </div>
 

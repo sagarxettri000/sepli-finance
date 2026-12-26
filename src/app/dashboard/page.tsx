@@ -8,12 +8,7 @@ import { formatCurrency, getInitials } from "@/lib/format";
 import { AppShell } from "@/components/layout/AppShell";
 import { PageContainer } from "@/components/layout/PageContainer";
 import { Button } from "@/components/ui/Button";
-import { members } from "@/mocks/members";
-import { deposits } from "@/mocks/deposits";
-import { withdrawals } from "@/mocks/withdrawals";
-import { loans } from "@/mocks/loans";
-import { transactions } from "@/mocks/transactions";
-import { expenses } from "@/mocks/expenses";
+import { useFinance } from "@/lib/FinanceContext";
 import {
   BarChart,
   Bar,
@@ -53,7 +48,12 @@ const kpiVariants = {
   }),
 };
 
-function aggregateMonthlyData(timeframe: Timeframe): MonthlyData[] {
+function aggregateMonthlyData(
+  timeframe: Timeframe,
+  deposits: { depositDate: string; amount: number }[],
+  withdrawals: { withdrawalDate: string; amount: number }[],
+  expenses: { expenseDate: string; amount: number }[]
+): MonthlyData[] {
   const now = new Date();
   const currentYear = now.getFullYear();
   const currentMonth = now.getMonth();
@@ -74,7 +74,7 @@ function aggregateMonthlyData(timeframe: Timeframe): MonthlyData[] {
       ...expenses.map((e) => e.expenseDate),
     ];
     if (allDates.length === 0) return [];
-    const earliest = allDates.sort()[0];
+    const earliest = [...allDates].sort()[0];
     startDate = new Date(earliest);
   }
 
@@ -99,21 +99,21 @@ function aggregateMonthlyData(timeframe: Timeframe): MonthlyData[] {
   deposits.forEach((d) => {
     const key = d.depositDate.slice(0, 7);
     if (dataMap.has(key)) {
-      dataMap.get(key)!.deposits += d.amount;
+      dataMap.get(key)!.deposits += Number(d.amount) || 0;
     }
   });
 
   withdrawals.forEach((w) => {
     const key = w.withdrawalDate.slice(0, 7);
     if (dataMap.has(key)) {
-      dataMap.get(key)!.withdrawals += w.amount;
+      dataMap.get(key)!.withdrawals += Number(w.amount) || 0;
     }
   });
 
   expenses.forEach((e) => {
     const key = e.expenseDate.slice(0, 7);
     if (dataMap.has(key)) {
-      dataMap.get(key)!.expenses += e.amount;
+      dataMap.get(key)!.expenses += Number(e.amount) || 0;
     }
   });
 
@@ -137,52 +137,26 @@ function formatYAxisTick(value: number): string {
 
 export default function DashboardPage() {
   const router = useRouter();
-  const [metrics, setMetrics] = useState<DashboardMetrics | null>(null);
-  const [loadingData, setLoadingData] = useState(true);
+  const finance = useFinance();
   const [timeframe, setTimeframe] = useState<Timeframe>("last6");
 
-  useEffect(() => {
-    fetch("/api/dashboard")
-      .then((res) => res.json())
-      .then((data) => {
-        setMetrics(data);
-        setLoadingData(false);
-      })
-      .catch(() => {
-        setMetrics({
-          totalMembers: members.length,
-          totalDeposits: deposits.reduce((s, d) => s + d.amount, 0),
-          totalWithdrawals: withdrawals.reduce((s, w) => s + w.amount, 0),
-          availableBalance:
-            deposits.reduce((s, d) => s + d.amount, 0) -
-            withdrawals.reduce((s, w) => s + w.amount, 0) -
-            expenses.reduce((s, e) => s + e.amount, 0),
-          outstandingLoans: loans.reduce(
-            (s, l) => s + (l.outstandingPrincipal || 0) + (l.outstandingInterest || 0),
-            0
-          ),
-          activeLoans: loans.filter((l) => l.status === "active").length,
-          totalExpenses: expenses.reduce((s, e) => s + e.amount, 0),
-        });
-        setLoadingData(false);
-      });
-  }, []);
+  const metrics: DashboardMetrics = {
+    totalMembers: finance.totalMembers,
+    totalDeposits: finance.totalDeposits,
+    totalWithdrawals: finance.totalWithdrawals,
+    availableBalance: finance.availableCashBalance,
+    outstandingLoans: finance.outstandingLoans,
+    activeLoans: finance.loans.filter((l) => l.status === "active").length,
+    totalExpenses: finance.totalExpenses,
+  };
 
-  const chartData = useMemo(() => aggregateMonthlyData(timeframe), [timeframe]);
+  const chartData = useMemo(() => aggregateMonthlyData(timeframe, finance.deposits, finance.withdrawals, finance.expenses), [timeframe, finance.deposits, finance.withdrawals, finance.expenses]);
 
   const hasChartData = chartData.some(
     (d) => d.deposits > 0 || d.withdrawals > 0 || d.expenses > 0
   );
 
-  if (loadingData || !metrics) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-[#FAFAFA] text-[#111827]">
-        <p>Loading dashboard data...</p>
-      </div>
-    );
-  }
-
-  const recentTransactions = transactions
+  const recentTransactions = [...finance.transactions]
     .sort((a, b) => b.date.localeCompare(a.date))
     .slice(0, 8);
 
@@ -193,7 +167,7 @@ export default function DashboardPage() {
     { label: "Available Cash Balance", value: metrics.availableBalance, isCurrency: true, isNegative: metrics.availableBalance < 0 },
     { label: "Outstanding Loans", value: metrics.outstandingLoans, isCurrency: true, isNegative: false },
     { label: "Active Loans", value: metrics.activeLoans, isCurrency: false, isNegative: false },
-    { label: "Interest Collected", value: 0, isCurrency: true, isNegative: false },
+    { label: "Interest Collected", value: finance.interestCollected, isCurrency: true, isNegative: false },
     { label: "Total Expenses", value: metrics.totalExpenses, isCurrency: true, isNegative: false },
   ];
 

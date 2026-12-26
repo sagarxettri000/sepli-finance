@@ -13,12 +13,13 @@ import { Select } from "@/components/ui/Input";
 import { Dialog } from "@/components/ui/Dialog";
 import { StatusBadge } from "@/components/shared/Badges";
 import { DataTable } from "@/components/ui/DataTable";
-import { repayments as initialRepayments } from "@/mocks/repayments";
-import { loans } from "@/mocks/loans";
+import { useFinance } from "@/lib/FinanceContext";
 import type { Repayment } from "@/types";
 
 export default function RepaymentsPage() {
-  const [repayments, setRepayments] = useState<Repayment[]>(initialRepayments);
+  const finance = useFinance();
+  const repayments = finance.repayments;
+  const loans = finance.loans;
   const [dialogOpen, setDialogOpen] = useState(false);
 
   const [selectedLoan, setSelectedLoan] = useState("");
@@ -56,7 +57,7 @@ export default function RepaymentsPage() {
       remarks: remarks || undefined,
       status: "completed",
     };
-    setRepayments((prev) => [newRepayment, ...prev]);
+    finance.addRepayment(newRepayment);
     setDialogOpen(false);
     setSelectedLoan("");
     setPaymentAmount("");

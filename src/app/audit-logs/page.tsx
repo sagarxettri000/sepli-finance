@@ -8,17 +8,18 @@ import { PageContainer } from "@/components/layout/PageContainer";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/Button";
 import { DataTable } from "@/components/ui/DataTable";
-import { auditLogs as initialAuditLogs } from "@/mocks/audit-logs";
+import { useFinance } from "@/lib/FinanceContext";
 import type { AuditLog } from "@/types";
 
 export default function AuditLogsPage() {
+  const finance = useFinance();
   const [moduleFilter, setModuleFilter] = useState("all");
   const [actionFilter, setActionFilter] = useState("all");
 
-  const modules = Array.from(new Set(initialAuditLogs.map((l) => l.module)));
-  const actions = Array.from(new Set(initialAuditLogs.map((l) => l.action)));
+  const modules = Array.from(new Set(finance.auditLogs.map((l) => l.module)));
+  const actions = Array.from(new Set(finance.auditLogs.map((l) => l.action)));
 
-  const filtered = initialAuditLogs.filter((l) => {
+  const filtered = finance.auditLogs.filter((l) => {
     if (moduleFilter !== "all" && l.module !== moduleFilter) return false;
     if (actionFilter !== "all" && l.action !== actionFilter) return false;
     return true;

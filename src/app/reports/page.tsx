@@ -9,13 +9,7 @@ import { PageContainer } from "@/components/layout/PageContainer";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Dialog";
-import { members } from "@/mocks/members";
-import { deposits } from "@/mocks/deposits";
-import { withdrawals } from "@/mocks/withdrawals";
-import { loans } from "@/mocks/loans";
-import { expenses } from "@/mocks/expenses";
-import { repayments } from "@/mocks/repayments";
-import { transactions as initialTransactions } from "@/mocks/transactions";
+import { useFinance } from "@/lib/FinanceContext";
 import { StatusBadge } from "@/components/shared/Badges";
 
 const reportCategories = [
@@ -27,18 +21,21 @@ const reportCategories = [
 ];
 
 export default function ReportsPage() {
+  const finance = useFinance();
   const [activeCategory, setActiveCategory] = useState("financial-summary");
   const [dateRange, setDateRange] = useState("monthly");
   const [startDate, setStartDate] = useState("2025-01-01");
   const [endDate, setEndDate] = useState("2025-12-31");
 
-  const totalDeposits = deposits.reduce((s, d) => s + d.amount, 0);
-  const totalWithdrawals = withdrawals.reduce((s, w) => s + w.amount, 0);
-  const totalLoans = loans.reduce((s, l) => s + l.principalAmount, 0);
-  const totalRepayments = repayments.reduce((s, r) => s + r.totalPayment, 0);
-  const totalExpenses = expenses.reduce((s, e) => s + e.amount, 0);
+  const totalDeposits = finance.totalDeposits;
+  const totalWithdrawals = finance.totalWithdrawals;
+  const totalLoans = finance.loans.reduce((s, l) => s + (Number(l.principalAmount) || 0), 0);
+  const totalRepayments = finance.repayments.reduce((s, r) => s + (Number(r.totalPayment) || 0), 0);
+  const totalExpenses = finance.totalExpenses;
   const openingBalance = 0;
-  const closingBalance = totalDeposits - totalWithdrawals - totalExpenses;
+  // Closing cash balance must match the dashboard's available cash balance formula
+  // so that all pages report the same number for the same data.
+  const closingBalance = finance.availableCashBalance;
 
   const handleExport = (format: string) => {
     alert(`Exporting report as ${format} (demonstration only)`);
@@ -170,12 +167,12 @@ export default function ReportsPage() {
                       </tr>
                     </thead>
                     <tbody>
-                      {members.map((m) => (
+                      {finance.members.map((m) => (
                         <tr key={m.id} className="border-t border-border">
                           <td className="px-4 py-3">{m.memberId}</td>
                           <td className="px-4 py-3">{m.fullName}</td>
-                          <td className="px-4 py-3 money-amount">{formatCurrency(m.totalSavings)}</td>
-                          <td className="px-4 py-3 money-amount">{formatCurrency(m.outstandingLoan)}</td>
+                          <td className="px-4 py-3 money-amount">{formatCurrency(finance.getMemberTotalDeposits(m.id))}</td>
+                          <td className="px-4 py-3 money-amount">{formatCurrency(finance.getMemberOutstandingLoan(m.id))}</td>
                           <td className="px-4 py-3"><StatusBadge status={m.status} /></td>
                         </tr>
                       ))}
@@ -197,7 +194,7 @@ export default function ReportsPage() {
                       </tr>
                     </thead>
                     <tbody>
-                      {loans.map((l) => (
+                      {finance.loans.map((l) => (
                         <tr key={l.id} className="border-t border-border">
                           <td className="px-4 py-3">{l.loanId}</td>
                           <td className="px-4 py-3">{l.memberName}</td>
@@ -215,15 +212,15 @@ export default function ReportsPage() {
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                   <div className="bg-muted rounded-md p-3">
                     <p className="text-xs text-secondary-text">Interest Expected</p>
-                    <p className="text-lg font-semibold money-amount">{formatCurrency(loans.reduce((s, l) => s + l.estimatedInterest, 0))}</p>
+                    <p className="text-lg font-semibold money-amount">{formatCurrency(finance.loans.reduce((s, l) => s + (Number(l.estimatedInterest) || 0), 0))}</p>
                   </div>
                   <div className="bg-muted rounded-md p-3">
                     <p className="text-xs text-secondary-text">Interest Collected</p>
-                    <p className="text-lg font-semibold money-amount">{formatCurrency(repayments.reduce((s, r) => s + r.interestPaid, 0))}</p>
+                    <p className="text-lg font-semibold money-amount">{formatCurrency(finance.repayments.reduce((s, r) => s + (Number(r.interestPaid) || 0), 0))}</p>
                   </div>
                   <div className="bg-muted rounded-md p-3">
                     <p className="text-xs text-secondary-text">Interest Outstanding</p>
-                    <p className="text-lg font-semibold money-amount">{formatCurrency(loans.reduce((s, l) => s + l.outstandingInterest, 0))}</p>
+                    <p className="text-lg font-semibold money-amount">{formatCurrency(finance.loans.reduce((s, l) => s + (Number(l.outstandingInterest) || 0), 0))}</p>
                   </div>
                 </div>
               )}
@@ -240,7 +237,7 @@ export default function ReportsPage() {
                       </tr>
                     </thead>
                     <tbody>
-                      {initialTransactions.slice(0, 20).map((t) => (
+                      {finance.transactions.slice(0, 20).map((t) => (
                         <tr key={t.id} className="border-t border-border">
                           <td className="px-4 py-3">{formatTransactionType(t.type)}</td>
                           <td className="px-4 py-3 money-amount">{t.credit > 0 ? formatCurrency(t.credit) : "—"}</td>

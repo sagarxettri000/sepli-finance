@@ -55,6 +55,8 @@ export interface Deposit {
   paymentMethod: PaymentMethod;
   referenceNumber?: string;
   remarks?: string;
+  source?: string;
+  note?: string;
   status: TransactionStatus;
 }
 

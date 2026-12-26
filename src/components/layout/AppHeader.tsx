@@ -4,10 +4,10 @@ import { useState } from "react";
 import { cn } from "@/lib/utils";
 import {
   Search,
-  Bell,
   User as UserIcon,
   Menu,
 } from "lucide-react";
+import { NotificationBell } from "@/components/ui/NotificationBell";
 
 export function AppHeader({
   title,
@@ -69,13 +69,7 @@ export function AppHeader({
             {today}
           </div>
 
-          <button
-            aria-label="Notifications"
-            className="relative p-1.5 rounded-lg border border-[#E4E4E7] hover:bg-[#F4F4F5] transition-colors duration-150"
-          >
-            <Bell className="h-4 w-4 text-[#6B7280]" strokeWidth={1.5} />
-            <span className="absolute -top-1 -right-1 h-2 w-2 rounded-full bg-[#DC2626]" />
-          </button>
+          <NotificationBell />
 
           <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-[#E4E4E7]">
             <div className="w-6 h-6 rounded-full bg-[#F4F4F5] flex items-center justify-center">

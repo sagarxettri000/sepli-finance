@@ -11,10 +11,10 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Input";
 import { Dialog } from "@/components/ui/Dialog";
+import { MemberSearchSelect } from "@/components/ui/MemberSearchSelect";
 import { StatusBadge } from "@/components/shared/Badges";
 import { DataTable } from "@/components/ui/DataTable";
-import { loans as initialLoans } from "@/mocks/loans";
-import { members } from "@/mocks/members";
+import { useFinance } from "@/lib/FinanceContext";
 import type { Loan } from "@/types";
 import Link from "next/link";
 
@@ -37,7 +37,9 @@ const repaymentFreqs = [
 ];
 
 export default function LoansPage() {
-  const [loans, setLoans] = useState<Loan[]>(initialLoans);
+  const finance = useFinance();
+  const loans = finance.loans;
+  const members = finance.members;
   const [dialogOpen, setDialogOpen] = useState(false);
   const [statusFilter, setStatusFilter] = useState("all");
 
@@ -51,6 +53,10 @@ export default function LoansPage() {
   const [startDate, setStartDate] = useState(() => (typeof window !== "undefined" ? new Date().toISOString().split("T")[0] : ""));
   const [repaymentFreq, setRepaymentFreq] = useState("monthly");
   const [remarks, setRemarks] = useState("");
+  const [memberError, setMemberError] = useState("");
+  const [principalError, setPrincipalError] = useState("");
+  const [rateError, setRateError] = useState("");
+  const [durationError, setDurationError] = useState("");
 
   const filteredLoans = statusFilter === "all" ? loans : loans.filter((l) => l.status === statusFilter);
 
@@ -63,7 +69,45 @@ export default function LoansPage() {
   const installmentAmount = durationNum > 0 ? Math.round(totalPayable / durationNum) : 0;
 
   const handleSave = () => {
-    if (!selectedMember || !principal || !interestRate || !duration) return;
+    let valid = true;
+    if (!selectedMember) {
+      setMemberError("Please select a member.");
+      valid = false;
+    } else {
+      // Data validation restriction: a member may not receive a new loan
+      // while they still have an active or overdue loan with an outstanding balance.
+      const activeLoans = finance.getMemberActiveLoans(selectedMember);
+      if (activeLoans.length > 0) {
+        setMemberError(
+          "This member already has an active loan. Settle it before issuing a new one."
+        );
+        valid = false;
+      } else {
+        setMemberError("");
+      }
+    }
+    const p = Number(principal);
+    if (!principal || isNaN(p) || p <= 0) {
+      setPrincipalError("Enter a valid positive principal amount.");
+      valid = false;
+    } else {
+      setPrincipalError("");
+    }
+    const r = Number(interestRate);
+    if (!interestRate || isNaN(r) || r < 0 || r > 100) {
+      setRateError("Enter a valid interest rate between 0 and 100.");
+      valid = false;
+    } else {
+      setRateError("");
+    }
+    const d = Number(duration);
+    if (!duration || isNaN(d) || d <= 0) {
+      setDurationError("Enter a valid positive duration.");
+      valid = false;
+    } else {
+      setDurationError("");
+    }
+    if (!valid) return;
     const member = members.find((m) => m.id === selectedMember);
     const dueDate = new Date(startDate);
     if (durationUnit === "months") dueDate.setMonth(dueDate.getMonth() + durationNum);
@@ -93,13 +137,17 @@ export default function LoansPage() {
       status: "active",
       remarks: remarks || undefined,
     };
-    setLoans((prev) => [newLoan, ...prev]);
+    finance.addLoan(newLoan);
     setDialogOpen(false);
     setSelectedMember("");
     setPrincipal("");
     setInterestRate("");
     setDuration("");
     setRemarks("");
+    setMemberError("");
+    setPrincipalError("");
+    setRateError("");
+    setDurationError("");
   };
 
   const columns = [
@@ -142,7 +190,7 @@ export default function LoansPage() {
             </div>
             <div className="bg-white rounded-lg border border-border p-3">
               <p className="text-xs text-secondary-text">Outstanding Principal</p>
-              <p className="text-lg font-semibold money-amount">{formatCurrency(loans.reduce((s, l) => s + l.outstandingPrincipal, 0))}</p>
+              <p className="text-lg font-semibold money-amount">{formatCurrency(loans.reduce((s, l) => s + (Number(l.outstandingPrincipal) || 0), 0))}</p>
             </div>
             <div className="bg-white rounded-lg border border-border p-3">
               <p className="text-xs text-secondary-text">Overdue Loans</p>
@@ -181,11 +229,11 @@ export default function LoansPage() {
             }
           >
             <div className="space-y-4">
-              <Select
+              <MemberSearchSelect
                 label="Select Member *"
                 value={selectedMember}
-                onChange={(e) => setSelectedMember(e.target.value)}
-                options={[{ value: "", label: "Select a member" }, ...members.map((m) => ({ value: m.id, label: `${m.fullName} (${m.memberId})` }))]}
+                onChange={setSelectedMember}
+                error={memberError}
               />
 
               <div className="grid grid-cols-2 gap-3">
@@ -195,6 +243,7 @@ export default function LoansPage() {
                   value={principal}
                   onChange={(e) => setPrincipal(e.target.value)}
                   placeholder="0.00"
+                  error={principalError}
                 />
                 <Input
                   label="Interest Rate (%) *"
@@ -202,6 +251,7 @@ export default function LoansPage() {
                   value={interestRate}
                   onChange={(e) => setInterestRate(e.target.value)}
                   placeholder="12"
+                  error={rateError}
                 />
               </div>
 
@@ -219,6 +269,7 @@ export default function LoansPage() {
                   value={duration}
                   onChange={(e) => setDuration(e.target.value)}
                   placeholder="6"
+                  error={durationError}
                 />
                 <Select
                   label="Duration Unit"

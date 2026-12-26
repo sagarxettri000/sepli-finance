@@ -17,6 +17,11 @@
 /.next/
 /out/
 
+# android / capacitor
+/android/.gradle/
+/android/app/build/
+/android/build/
+
 # production
 /build
 

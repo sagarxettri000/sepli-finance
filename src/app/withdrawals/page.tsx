@@ -11,14 +11,16 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Input";
 import { Dialog } from "@/components/ui/Dialog";
+import { MemberSearchSelect } from "@/components/ui/MemberSearchSelect";
 import { StatusBadge } from "@/components/shared/Badges";
 import { DataTable } from "@/components/ui/DataTable";
-import { withdrawals as initialWithdrawals } from "@/mocks/withdrawals";
-import { members } from "@/mocks/members";
+import { useFinance } from "@/lib/FinanceContext";
 import type { Withdrawal } from "@/types";
 
 export default function WithdrawalsPage() {
-  const [withdrawals, setWithdrawals] = useState<Withdrawal[]>(initialWithdrawals);
+  const finance = useFinance();
+  const withdrawals = finance.withdrawals;
+  const members = finance.members;
   const [dialogOpen, setDialogOpen] = useState(false);
 
   const [selectedMember, setSelectedMember] = useState("");
@@ -31,7 +33,7 @@ export default function WithdrawalsPage() {
   const [memberError, setMemberError] = useState("");
 
   const selectedMemberData = members.find((m) => m.id === selectedMember);
-  const availableSavings = selectedMemberData?.totalSavings || 0;
+  const availableSavings = selectedMemberData ? finance.getMemberTotalDeposits(selectedMember) - finance.getMemberWithdrawals(selectedMember).reduce((s, w) => s + (Number(w.amount) || 0), 0) : 0;
   const requestedAmount = Number(amount) || 0;
   const exceedsSavings = requestedAmount > availableSavings;
 
@@ -68,7 +70,7 @@ export default function WithdrawalsPage() {
       remarks: remarks || undefined,
       status: "completed",
     };
-    setWithdrawals((prev) => [newWithdrawal, ...prev]);
+    finance.addWithdrawal(newWithdrawal);
     setDialogOpen(false);
     setSelectedMember("");
     setAmount("");
@@ -123,11 +125,10 @@ export default function WithdrawalsPage() {
             }
           >
             <div className="space-y-4">
-              <Select
+              <MemberSearchSelect
                 label="Select Member *"
                 value={selectedMember}
-                onChange={(e) => setSelectedMember(e.target.value)}
-                options={[{ value: "", label: "Select a member" }, ...members.map((m) => ({ value: m.id, label: `${m.fullName} (${m.memberId})` }))]}
+                onChange={setSelectedMember}
                 error={memberError}
               />
 

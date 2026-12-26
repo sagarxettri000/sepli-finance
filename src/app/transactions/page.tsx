@@ -11,16 +11,17 @@ import { Button } from "@/components/ui/Button";
 import { StatusBadge } from "@/components/shared/Badges";
 import { TransactionTypeBadge } from "@/components/shared/Badges";
 import { DataTable } from "@/components/ui/DataTable";
-import { transactions as initialTransactions } from "@/mocks/transactions";
+import { useFinance } from "@/lib/FinanceContext";
 import type { Transaction } from "@/types";
 
 export default function TransactionsPage() {
+  const finance = useFinance();
   const [typeFilter, setTypeFilter] = useState("all");
 
   const filtered =
     typeFilter === "all"
-      ? initialTransactions
-      : initialTransactions.filter((t) => t.type === typeFilter);
+      ? finance.transactions
+      : finance.transactions.filter((t) => t.type === typeFilter);
 
   const columns = [
     {
