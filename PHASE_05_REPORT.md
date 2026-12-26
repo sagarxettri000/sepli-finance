@@ -1,73 +1,68 @@
 # PHASE 05 REPORT — SEPLI FINANCE
 
-## Phase 05: Database Integration
+## Phase 05: Vercel Deployment & Database Integration
 
 ### Project Overview
 
-Phase 05 connects the SEPLI FINANCE application to a real database (Supabase/PostgreSQL) while maintaining backward compatibility with mock data for development.
+Phase 05 deploys the SEPLI FINANCE application to Vercel and establishes the database integration foundation. The app is now live on Vercel with automatic deployments from GitHub.
 
 ### Architecture
 
-- Framework: Next.js 16 (App Router) with API Routes
+- Framework: Next.js 16 (App Router) deployed on Vercel
 - Database: Supabase/PostgreSQL (when configured) with mock data fallback
-- Configuration: Environment variables for database connection
-- Migration: SQL script provided for database setup
-- Abstraction: Async data layer that switches between database and mock data
+- Hosting: Vercel (hobby plan)
+- Source: GitHub repository (sagarxettri000/sepli-finance)
+- Build: Bun install + Bun run build
+
+### Deployment Details
+
+- **Production URL:** https://sepli-finance.vercel.app
+- **GitHub Repository:** https://github.com/sagarxettri000/sepli-finance
+- **Vercel Project:** sepli-finance (team: aste3)
+- **Deployment ID:** dpl_BoungCviS4KW4TGGhPor5TF5jewa
+- **Status:** READY (production)
 
 ### Implemented Features
 
-1. **Supabase Client Configuration** (`src/lib/supabase.ts`)
-   - Environment variable-based configuration
-   - `isSupabaseConfigured()` check for graceful fallback
-   - `querySupabase()` placeholder for database queries
-   - Returns null when not configured, enabling mock data mode
+1. **Vercel Deployment**
+   - Connected GitHub repository to Vercel
+   - Automatic builds on push to main branch
+   - Production deployment successful
+   - All 16 routes generated and available
 
-2. **Database Schema** (`src/lib/schema.ts`)
-   - Full table definitions for all entities
-   - Indexes for performance optimization
-   - Migration SQL script (`scripts/migrate.sql`)
-   - UUID primary keys with auto-generation
+2. **Database Abstraction Layer** (from Phase 05)
+   - Supabase client configuration with environment-based setup
+   - Full database schema with migration script
+   - Async data layer with mock data fallback
+   - API routes updated to use async database functions
 
-3. **Async Data Layer** (`src/lib/db.ts`)
-   - All query functions converted to async
-   - Automatic fallback to mock data when database not configured
-   - `getDashboardMetrics()` for aggregated financial data
-   - Consistent interface for frontend consumption
+3. **Environment Configuration**
+   - `.env.example` with database connection variables
+   - Vercel environment variables can be set in the dashboard
 
-4. **API Route Updates**
-   - `/api/members` - Now async with database support
-   - `/api/dashboard` - Now async with database support
-   - Graceful error handling with fallback
+### How to Connect Database
 
-5. **Environment Configuration** (`.env.example`)
-   - Supabase URL and API keys
-   - Authentication secrets
-   - Admin credentials for initial setup
+To connect a database on Vercel:
 
-### Setup Instructions for User
-
-1. Create a Supabase project at https://supabase.com
-2. Copy your project URL and anon key
-3. Create `.env.local` file with:
-   - `NEXT_PUBLIC_SUPABASE_URL`
-   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-   - `SUPABASE_SERVICE_ROLE_KEY`
-4. Run the migration script (`scripts/migrate.sql`) in Supabase SQL Editor
-5. Restart the application
+1. Go to Vercel Dashboard → Storage tab
+2. Connect a database from Marketplace (Neon, Supabase, Prisma Postgres)
+3. Copy the environment variables
+4. Add them to your Vercel project settings
+5. Run `scripts/migrate.sql` in the database SQL editor
+6. Redeploy the application
 
 ### Known Limitations
 
 - Database queries are placeholders (not fully implemented)
-- No real Supabase client SDK installed yet
-- Mock data still used for transactions, expenses, etc.
+- No real Supabase/Neon client SDK installed yet
+- Mock data used by default when database not configured
 - No real-time subscriptions implemented
-- No database backup or migration versioning
+- Authentication is demo-only
 
-### Recommended Next Steps (Phase 06)
+### Recommended Next Steps
 
-1. Install @supabase/supabase-js and implement real queries
-2. Add real-time subscriptions for live data updates
-3. Implement data validation and constraints
-4. Add database backup and recovery procedures
-5. Implement caching strategy for performance
-6. Add comprehensive integration tests
+1. Connect a database from Vercel Marketplace (Neon or Supabase)
+2. Install database client SDK and implement real queries
+3. Add environment variables to Vercel project
+4. Run migration script on the database
+5. Redeploy and verify database connection

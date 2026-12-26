@@ -40,6 +40,12 @@ Open http://localhost:3000 in your browser.
 bun run build
 ```
 
+## Deployment
+
+The app is deployed on Vercel at:
+- Production: https://sepli-finance.vercel.app
+- GitHub: https://github.com/sagarxettri000/sepli-finance
+
 ## Lint
 
 ```bash
