@@ -334,7 +334,7 @@ export default function LoansPage() {
                     </div>
                   </div>
                   <p className="text-[10px] text-secondary-text mt-2">
-                    These are illustrative mock calculations only. Production calculations will be implemented in a future phase.
+                    Interest is calculated as: Principal × (Rate/100) × (Duration/12). These are estimates based on simple interest.
                   </p>
                 </div>
               )}

@@ -115,7 +115,10 @@ export function AppSidebar({ collapsed, onToggle }: { collapsed: boolean; onTogg
         </div>
         {!collapsed && (
           <button
-            onClick={() => alert("Logging out...")}
+            onClick={() => {
+              window.dispatchEvent(new Event("sidebar:toggle"));
+              window.location.href = "/";
+            }}
             className="flex items-center gap-2 w-full text-left text-xs text-[#DC2626] hover:bg-[#DC2626]/10 rounded-lg px-2 py-1.5 transition-colors"
           >
             <LogOut className="h-3.5 w-3.5" strokeWidth={1.5} />

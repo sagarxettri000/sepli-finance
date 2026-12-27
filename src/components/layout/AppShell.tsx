@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { AppSidebar } from "./AppSidebar";
 import { AppHeader } from "./AppHeader";
+import { BottomNav } from "./BottomNav";
 import { cn } from "@/lib/utils";
 
 export function AppShell({
@@ -24,7 +25,7 @@ export function AppShell({
   }, []);
 
   return (
-    <div className="flex h-screen bg-app-bg">
+    <div className="min-h-[100dvh] bg-[#F8FAFC] text-slate-900 flex flex-col">
       {/* Desktop sidebar */}
       <div className="hidden md:block">
         <AppSidebar collapsed={collapsed} onToggle={() => setCollapsed(!collapsed)} />
@@ -46,8 +47,13 @@ export function AppShell({
       {/* Main content */}
       <div className="flex-1 flex flex-col overflow-hidden">
         <AppHeader title={title} description={description} />
-        <main className="flex-1 overflow-y-auto">{children}</main>
+        <main className="flex-1 overflow-y-auto pb-16 md:pb-0">
+          {children}
+        </main>
       </div>
+
+      {/* Bottom Navigation (mobile only) */}
+      <BottomNav />
     </div>
   );
 }
